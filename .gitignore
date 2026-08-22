@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+data/*.gz
+data/nodes.csv
+data/edges.csv
+results_selftest/
+.DS_Store
+.idea/

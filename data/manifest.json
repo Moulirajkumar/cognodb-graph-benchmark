@@ -1,0 +1,13 @@
+{
+  "source_url": "https://snap.stanford.edu/data/ca-AstroPh.txt.gz",
+  "source_sha256": "51bf1e2cace269b884481a8502474efa67c0fd01d998ff7f5a154d7d3e527f27",
+  "seed": 20260822,
+  "node_count": 18772,
+  "edge_count": 198110,
+  "nodes_csv_sha256": "7fb8291a33c622aa21026df393e161efeb0ffcecf55284e3628408680a97fc6e",
+  "edges_csv_sha256": "e79c1c464026c76d1631e6809a61028fd96aa3c3737dcdf4cc4ef6630fe32677",
+  "institutions": 12,
+  "directed": false,
+  "relationship_type": "COAUTHORED",
+  "node_label": "Author"
+}

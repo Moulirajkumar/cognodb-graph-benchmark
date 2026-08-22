@@ -1,0 +1,169 @@
+# Platform registry.
+#
+# `specs` are ADVERTISED figures, copied from each vendor's own pricing or docs
+# page and dated. They are not measured -- managed tiers do not let a client
+# verify its own vCPU allocation. Where a vendor does not publish a number we
+# write `null`, which renders as "not published" in the report. Guessing here
+# would undermine the fairness claim the whole benchmark rests on.
+#
+# `enabled: false` platforms are skipped with a recorded reason, so the report
+# can distinguish "we did not test this" from "this failed".
+
+reference_tier:
+  # CognoDB free (c0) is the smallest tier in the comparison, so it sets the
+  # ceiling for everyone else. Dataset size and every resource target are
+  # chosen to fit inside this.
+  vcpu: 0.5
+  vcpu_note: burstable
+  ram_mb: 256
+  disk_gb: 1
+  source: assignment brief, section 3
+
+platforms:
+  - key: cognodb
+    name: CognoDB Cloud
+    adapter: bolt
+    flavor: neo4j
+    enabled: true
+    transport: bolt+s
+    query_language: Cypher
+    env:
+      uri: COGNODB_URI
+      user: COGNODB_USER
+      password: COGNODB_PASSWORD
+      database: COGNODB_DATABASE
+    defaults:
+      user: cognodb
+    specs:
+      tier: free (c0)
+      vcpu: 0.5
+      vcpu_note: burstable
+      ram_mb: 256
+      disk_gb: 1
+      region: null            # fill in from the console after provisioning
+      specs_source: assignment brief section 3
+      specs_dated: null
+
+  - key: neo4j_aura
+    name: Neo4j AuraDB Free
+    adapter: bolt
+    flavor: neo4j
+    enabled: true
+    transport: neo4j+s
+    query_language: Cypher
+    notes: >
+      The reference Cypher implementation and the same protocol family as
+      CognoDB, which makes it the single most informative comparison point:
+      identical driver, identical query text, so differences are engine-side.
+    env:
+      uri: NEO4J_AURA_URI
+      user: NEO4J_AURA_USER
+      password: NEO4J_AURA_PASSWORD
+      database: NEO4J_AURA_DATABASE
+    defaults:
+      user: neo4j
+      database: neo4j
+    specs:
+      tier: AuraDB Free
+      vcpu: null              # Aura Free does not publish a vCPU figure
+      vcpu_note: not published
+      ram_mb: null
+      disk_gb: null
+      node_limit: 200000      # documented Aura Free graph-size caps
+      relationship_limit: 400000
+      region: null
+      specs_source: null      # paste the Aura pricing page URL + date you read it
+      specs_dated: null
+
+  - key: memgraph
+    name: Memgraph
+    adapter: bolt
+    flavor: memgraph
+    enabled: true
+    transport: bolt+s
+    query_language: Cypher
+    notes: >
+      In-memory-first Cypher engine. The interesting hypothesis at a 256 MB cap:
+      an in-memory design should win the warm reads it can fit and degrade
+      hardest when it cannot fit the working set.
+    env:
+      uri: MEMGRAPH_URI
+      user: MEMGRAPH_USER
+      password: MEMGRAPH_PASSWORD
+    defaults:
+      user: ""
+    specs:
+      tier: null
+      vcpu: null
+      ram_mb: null
+      disk_gb: null
+      region: null
+      specs_source: null
+      specs_dated: null
+
+  - key: falkordb
+    name: FalkorDB Cloud
+    adapter: falkor
+    enabled: true
+    transport: RESP (TLS)
+    query_language: Cypher
+    notes: >
+      Sparse-matrix / GraphBLAS engine on a Redis core. Not Bolt -- the RESP
+      transport is cheaper per round trip, so a sub-millisecond point-lookup
+      advantage is partly protocol and is qualified as such in the report.
+    env:
+      host: FALKORDB_HOST
+      port: FALKORDB_PORT
+      username: FALKORDB_USERNAME
+      password: FALKORDB_PASSWORD
+      tls: FALKORDB_TLS
+    defaults:
+      port: 6379
+      tls: "true"
+    specs:
+      tier: null
+      vcpu: null
+      ram_mb: null
+      disk_gb: null
+      region: null
+      specs_source: null
+      specs_dated: null
+
+  # ---------------------------------------------------------------------------
+  # Fifth slot: an additional managed Cypher platform, to be confirmed.
+  #
+  # Kuzu was the original pick but was dropped, for two reasons recorded here
+  # rather than quietly:
+  #   1. It is an embedded library with no managed tier, so there is nothing to
+  #      hold to 0.5 vCPU / 256 MB. Running it in-process on a 12-core laptop
+  #      against four remote instances would remove both the network hop and the
+  #      memory cap -- the exact unequal-resources error the brief calls out.
+  #   2. It publishes no Python 3.14 wheel and does not build from source here.
+  #
+  # Set enabled: true and fill in env/specs once a replacement is provisioned.
+  # ---------------------------------------------------------------------------
+  - key: candidate5
+    name: "(unassigned fifth platform)"
+    adapter: bolt
+    flavor: neo4j
+    enabled: false
+    disabled_reason: >
+      Not yet provisioned. Kuzu was dropped as not tier-comparable (embedded,
+      no managed free tier, no resource cap) -- see comment above.
+    transport: bolt+s
+    query_language: Cypher
+    env:
+      uri: CANDIDATE5_URI
+      user: CANDIDATE5_USER
+      password: CANDIDATE5_PASSWORD
+      database: CANDIDATE5_DATABASE
+    defaults:
+      user: neo4j
+    specs:
+      tier: null
+      vcpu: null
+      ram_mb: null
+      disk_gb: null
+      region: null
+      specs_source: null
+      specs_dated: null
